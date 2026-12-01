@@ -17,7 +17,16 @@ counts :: (Eq a, Hashable a) => [a] -> HashMap a Int
 counts = HM.fromListWith (+) . map (,1)
 
 solve :: Bool -> String -> Int
-solve rev = product . map snd . take 3 . (if rev then sortBy (comparing Down) else sort) . map swap . HM.toList . counts . map (read :: String -> Int) . lines
+solve rev =
+  product
+    . map snd
+    . take 3
+    . (if rev then sortBy (comparing Down) else sort)
+    . map swap
+    . HM.toList
+    . counts
+    . map (read :: String -> Int)
+    . lines
 
 part1, part2 :: String -> Int
 part1 = solve True
