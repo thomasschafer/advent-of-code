@@ -1,10 +1,9 @@
 module Main (main) where
 
-import Data.HashMap.Strict (HashMap)
+import Aoc (freqCounts, (...))
+import Control.Arrow (first)
 import Data.HashMap.Strict qualified as HM
-import Data.Hashable (Hashable)
-import Data.List (sort, sortBy)
-import Data.Ord (Down (Down), comparing)
+import Data.Heap qualified as H
 import Data.Tuple (swap)
 
 main :: IO ()
@@ -13,21 +12,30 @@ main = do
   print (part1 input)
   print (part2 input)
 
-counts :: (Eq a, Hashable a) => [a] -> HashMap a Int
-counts = HM.fromListWith (+) . map (,1)
+topN :: forall a. (Ord a) => [a] -> [a]
+topN =
+  H.toList
+    . uncurry (foldl (H.drop 1 ... flip H.insert))
+    . first (H.fromList :: [a] -> H.MinHeap a)
+    . splitAt 3
 
-solve :: Bool -> String -> Int
-solve rev =
+data SortType = Min | Max
+
+solve :: SortType -> String -> Int
+solve sortType =
   product
     . map snd
-    . take 3
-    . (if rev then sortBy (comparing Down) else sort)
-    . map swap
+    . topN
+    . map (first sng . swap)
     . HM.toList
-    . counts
+    . freqCounts
     . map (read :: String -> Int)
     . lines
+  where
+    sng = case sortType of
+      Min -> negate
+      Max -> id
 
 part1, part2 :: String -> Int
-part1 = solve True
-part2 = solve False
+part1 = solve Max
+part2 = solve Min
