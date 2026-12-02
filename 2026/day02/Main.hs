@@ -21,18 +21,17 @@ toInts 'v' = 5
 parse :: String -> [Int]
 parse = map toInts . (\[l] -> l) . lines
 
-part1 :: String -> Int
-part1 = foldl update 0 . parse
+solve :: Bool -> String -> Int
+solve order = sum . traceShowId . map (uncurry dist) . traceShowId . (zip <*> tail) . f . (0 :) . parse
   where
-    update pos next =
-      pos + (next - posAdj) + (if next <= posAdj then 6 else 0)
-      where
-        posAdj = pos `mod` 6
+    f
+      | order = sortBy (comparing Down) . map (\x -> if x == 0 then 6 else x)
+      | otherwise = id
 
--- todo: put zeros at start, add synthetic 0
-part2 :: String -> Int
-part2 = sum . traceShowId . map (uncurry dist) . traceShowId . (zip <*> tail) . sortBy (comparing Down) . map (\x -> if x == 0 then 6 else x) . (0 :) . parse
-  where
     dist a b
       | a == b = 6
       | otherwise = (b - a) `mod` 6
+
+part1, part2 :: String -> Int
+part1 = solve False
+part2 = solve True
