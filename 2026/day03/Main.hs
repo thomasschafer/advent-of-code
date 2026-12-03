@@ -14,23 +14,16 @@ main = do
 -- print (part2 input)
 
 parse :: String -> Set (Int, Int)
-parse = S.fromList . concatMap (\(i, s) -> mapMaybe (\(j, c) -> if c == '#' then Just (j, i) else Nothing) s) . zip [0 ..] . map (zip [0 ..]) . lines
+parse s = S.fromList [(x, y) | (y, row) <- zip [0 ..] (lines s), (x, c) <- zip [0 ..] row, c == '#']
 
--- TODO: could group by x and y and sort each sublist for easier filtering
-numSquares :: Set (Int, Int) -> Int
-numSquares pts = sum . traceShowId $ map squaresFrom $ traceShowId ptsList
+-- count rotation up to but not including 90 degrees anticlockwise
+numSquares :: Bool -> Set (Int, Int) -> Int
+numSquares allowRotations pts = sum . traceShowId $ map squaresFrom $ traceShowId ptsList
   where
     ptsList = S.toList pts
 
-    squaresFrom :: (Int, Int) -> Int
-    squaresFrom (x, y) = length bottomRightPts
-      where
-        topRightCands = filter (\(x', y') -> x' > x && y' == y) ptsList
-        bottomLeftCands = filter (\(x', y') -> x' == x && y' > y) ptsList
-        bottomRightPts = [br | (xtr, _) <- topRightCands, (_, ybl) <- bottomLeftCands, let br = (xtr, ybl), xtr - x == ybl - y, br `S.member` pts]
+    squaresFrom (xtl, ytl) = length $ filter (\(xtr, ytr) -> xtr > xtl && ytr == ytl && (xtl, ytl + xtr - xtl) `S.member` pts && (xtr, ytl + xtr - xtl) `S.member` pts) ptsList
 
-part1 :: String -> Int
-part1 = numSquares . parse
-
-part2 :: String -> Int
-part2 = undefined
+part1, part2 :: String -> Int
+part1 = numSquares False . parse
+part2 = numSquares True . parse
