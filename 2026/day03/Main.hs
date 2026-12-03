@@ -1,6 +1,5 @@
 module Main (main) where
 
-import Data.Maybe (mapMaybe)
 import Data.Set (Set)
 import Data.Set qualified as S
 import Debug.Trace (traceShowId)
@@ -21,7 +20,7 @@ numSquares allowRotations pts = sum . traceShowId $ map squaresFrom $ traceShowI
 
     squaresFrom tl@(xtl, ytl) = length $ filter isValidTopRight ptsList
       where
-        isValidTopRight tr@(xtr, ytr) = xtr > xtl && ytr (if allowRotations then (<=) else (==)) ytl && bl `S.member` pts && br `S.member` pts
+        isValidTopRight tr@(xtr, ytr) = xtr > xtl && (if allowRotations then (<=) else (==)) ytr ytl && bl `S.member` pts && br `S.member` pts
           where
             side = (xtr - xtl, ytr - ytl)
 
