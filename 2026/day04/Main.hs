@@ -21,10 +21,6 @@ numInstructions s = head $ filter isValidCompression [1 .. length s]
     sChars = filter ((/= '?') . snd) $ zip [1 ..] s
     isValidCompression l = all ((== 1) . S.size) . HM.elems . HM.fromListWith S.union $ map (bimap (`mod` l) S.singleton) sChars
 
--- required = HM.fromListWith S.union . map (second S.singleton) . filter ((/= '?') . fst) $ zip s [0 ..]
-
--- generate candidates: for each char with N indices, between 1 and N candidate indices, picked from original and all divisors of all numbers
-
 part1 :: String -> Int
 part1 = sum . map (numInstructions . dropWhileEnd (== '?')) . lines
 
