@@ -1,8 +1,9 @@
 module Main (main) where
 
-import Aoc ((...))
-import Control.Monad (liftM2)
+import Data.Function (on)
+import Data.List (find)
 import Data.List.Split (splitOn)
+import Data.Maybe (fromJust)
 import Data.Set (Set)
 import Data.Set qualified as S
 
@@ -46,20 +47,16 @@ press ToOctal n = step n
     step x = (x `mod` 8) + 10 * step (x `div` 8)
 press Backspace n = n `div` 10
 
-pressButtons :: [Op] -> Set Int -> Set Int
-pressButtons buttons initial =
-  initial `S.union` S.fromList (liftM2 (uncurry press ... (,)) buttons $ S.toList initial)
+pressButtons :: Maybe Int -> [Op] -> Set Int -> Set Int
+pressButtons cap buttons initial =
+  initial `S.union` S.fromList (filter (maybe (const True) (flip (<)) cap) . liftA2 press buttons $ S.toList initial)
 
-part1 :: String -> Int
-part1 = sum . (!! 3) . flip iterate (S.singleton 0) . pressButtons . map parse . words
+rounds :: Maybe Int -> String -> [Set Int]
+rounds cap = flip iterate (S.singleton 0) . pressButtons cap . map parse . words
 
-part2 :: String -> Int
-part2 s = go $ S.singleton 0
-  where
-    buttons = map parse $ words s
+firstMatchOn :: (a -> a -> Bool) -> [a] -> Maybe a
+firstMatchOn p = (fst <$>) . find (uncurry p) . (zip <*> tail)
 
-    go prev
-      | S.size cur == S.size prev = sum cur
-      | otherwise = go cur
-      where
-        cur = S.filter (< 10000) $ pressButtons buttons prev
+part1, part2 :: String -> Int
+part1 = sum . (!! 3) . rounds Nothing
+part2 = sum . fromJust . firstMatchOn ((==) `on` S.size) . rounds (Just 10000)
