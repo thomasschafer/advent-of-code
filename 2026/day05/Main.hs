@@ -5,7 +5,6 @@ import Control.Monad (liftM2)
 import Data.List.Split (splitOn)
 import Data.Set (Set)
 import Data.Set qualified as S
-import Numeric (showOct)
 
 main :: IO ()
 main = do
@@ -43,9 +42,11 @@ press (Divide x) n = n `div` x
 press (Replace x y) n = read . map (\c -> if c == xStr then yStr else c) $ show n
   where
     [xStr, yStr] = map ((\[c] -> c) . show) [x, y]
--- TODO: write own toOctal
-press (ToOctal) n = read $ showOct n ""
-press (Backspace) n = n `div` 10
+press ToOctal n = step n
+  where
+    step 0 = 0
+    step x = (x `mod` 8) + 10 * step (x `div` 8)
+press Backspace n = n `div` 10
 
 pressButtons :: [Op] -> Set Int -> Set Int
 pressButtons buttons initial =
