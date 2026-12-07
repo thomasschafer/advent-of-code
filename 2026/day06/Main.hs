@@ -1,12 +1,12 @@
 module Main (main) where
 
-import Aoc (mapTuple, toList, toTuple)
+import Aoc (toList, toTuple)
 import Control.Arrow ((***))
 import Control.Monad (join)
 import Data.Bifunctor (bimap)
 import Data.HashMap.Strict (HashMap)
 import Data.HashMap.Strict qualified as HM
-import Data.List (intercalate, sort)
+import Data.List (intercalate)
 import Data.List.Split (splitOn)
 import Data.Maybe (fromJust)
 import Data.Set qualified as S
@@ -66,13 +66,9 @@ part2 s = intercalate "," . map show . toList . transformCoords $ coordsOf 2026
   where
     grid = flattenWithCoords . toGrid $ buildGraph s
     coordsOf x = (\[(cs, _)] -> cs) $ filter ((== x) . snd) grid
-    cs@[cs1, cs2, cs3] = init . traceShowId $ map coordsOf [1, 2, 3, 2026]
-    swapRowAndCol
-      | 5 `elem` colDiffs = False
-      | 5 `elem` rowDiffs = True
-      | otherwise = error "Unexpected diffs"
-      where
-        (rowDiffs, colDiffs) = mapTuple ((zipWith (flip (-)) <*> tail) . sort . flip map cs) $ (fst, snd)
-    (rows, cols) = traceShowId . (if swapRowAndCol then swap else id) $ join (***) (flip map cs) $ (fst, snd)
-    -- TODO: transform x and y
-    transformCoords = bimap (29 - minimum rows +) (30 - minimum cols +) . if swapRowAndCol then swap else id
+    cs@[c1, c2, c3] = init . traceShowId $ map coordsOf [1, 2, 3, 2026]
+    diff1To2@(rd, cd) = (fst c2 - fst c1, snd c2 - snd c1)
+    swapIfNeeded = if (abs rd) == 18 then id else swap
+    (rows, cols) = traceShowId . swapIfNeeded $ join (***) (flip map cs) $ (fst, snd)
+    -- TODO: properly handle when either axis is flipped
+    transformCoords = bimap (29 - minimum rows +) (30 - minimum cols +) . swapIfNeeded
