@@ -22,7 +22,7 @@ solve offset s = map charAt [start .. start + len - 1]
     start = start' + offset
 
     charAt i
-      | i <= length seed = seed !! (i - 1)
+      | i <= ls = seed !! (i - 1)
       | otherwise = charAt $ 2 * k - 1 - (i - (l - k + 1))
       where
         k = ceiling $ (-1 + sqrt (1 - 4 * 2 * (fromIntegral ls - fromIntegral i))) / 2
