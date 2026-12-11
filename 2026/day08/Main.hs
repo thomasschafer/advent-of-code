@@ -21,7 +21,6 @@ solve offset s = map charAt [start .. start + len - 1]
     ls = length seed
     start = start' + offset
 
-    charAt :: Int -> Char
     charAt i
       | i <= length seed = seed !! (i - 1)
       | otherwise = charAt $ 2 * k - 1 - (i - (l - k + 1))
